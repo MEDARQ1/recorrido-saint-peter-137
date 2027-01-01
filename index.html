@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recorrido virtual 360</title>
-<meta name="claude:search" content="Recorrido virtual 360 del apartamento de 137 m² de Saint Peter Apartamentos, para sala de ventas inmobiliaria. La persona arrastra para mirar alrededor, toca círculos en el piso para pasar de un ambiente a otro, usa el plano arquitectónico con medidas, que se puede ampliar, y puede activar un recorrido automático a pantalla completa. Los televisores reproducen un video que se enciende, pausa y silencia. Panorámicas a pantalla completa con controles verde bosque y madera. También: tour virtual, showroom, kiosco, visor panorámico, estilo Matterport.">
+<meta name="claude:search" content="Recorrido virtual 360 del apartamento de 137 m² de Saint Peter Apartamentos, para sala de ventas inmobiliaria. La persona arrastra para mirar alrededor, toca círculos en el piso para pasar de un ambiente a otro, usa el plano arquitectónico con medidas, que se puede ampliar, y puede activar un recorrido automático a pantalla completa. Tiene música de fondo que se puede apagar. Los televisores reproducen un video que se enciende, pausa y silencia. Panorámicas a pantalla completa con controles verde bosque y madera. También: tour virtual, showroom, kiosco, visor panorámico, estilo Matterport.">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--green:#26331a;--oak:#e0ab78;--cream:#fbf4ea;--clay:#d5713a}
@@ -18,7 +18,6 @@ canvas{outline-offset:-4px!important}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#tv #tvMute{display:none} /* el video del proyecto no tiene sonido; quita esta línea si usas uno con audio */
 </style>
 </head>
 <body>
@@ -36,6 +35,8 @@ body{display:flex;flex-direction:column}#stage{position:relative;flex:1;min-heig
 </style>
 <main id="stage">
 <canvas id="view" tabindex="0" aria-label="Vista 360. Arrastra o usa las flechas para mirar alrededor"></canvas>
+<div id="ytBox"><div id="yt"></div></div>
+<style>#ytBox{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;pointer-events:none;visibility:hidden;background:#000;mask-size:100% 100%;-webkit-mask-size:100% 100%}#ytBox iframe{display:block;width:960px;height:540px;border:0}</style>
 <div id="spots"></div>
 <style>
 #vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
@@ -46,7 +47,6 @@ body{display:flex;flex-direction:column}#stage{position:relative;flex:1;min-heig
 #tv button:hover{background:#3d4f2b}#tv b{font-weight:500}#tvMsg{padding:12px 4px 0 18px;font-size:15px;white-space:nowrap}
 #tv:not(.on) #tvPower{background:#c25f2b}
 </style>
-<audio id="song" loop preload="none"></audio>
 <video id="vid" loop muted playsinline webkit-playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>
 <div id="tv"><div role="group" aria-label="Televisor"><span id="tvMsg" role="status" hidden></span><button id="tvPlay" hidden></button><button id="tvMute" hidden></button><button id="tvPower" aria-pressed="false"><svg class="i"><path d="M11 3v8M6 5.500a8 8 0 1 0 10 0"/></svg><b>Encender TV</b></button></div></div>
 
@@ -72,6 +72,8 @@ header>*{pointer-events:auto}
     <button id="full" aria-label="Pantalla completa"><svg class="i"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5"/></svg></button>
   </div>
 </header>
+<style>#sc{position:absolute;right:16px;top:74px;width:300px;height:20px;border:0;border-radius:6px;z-index:1;opacity:.9}#sc.off{opacity:0;pointer-events:none}@media(max-width:760px){#sc{right:10px;top:66px;width:200px}}</style>
+<iframe id="sc" class="off" title="Música: Solomun, Boiler Room Tulum, en SoundCloud" allow="autoplay" data-src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/189305064&auto_play=false&show_artwork=false&visual=false&hide_related=true&show_comments=false&show_reposts=false&color=%23c25f2b"></iframe>
 <div id="bar"></div>
 
 <style>
@@ -259,7 +261,7 @@ function frame(now){
   tvTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,vidTex);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tex.get('m'+A.n+'s')||noMask);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,tex.get('m'+cur.n+'s')||noMask);
   gl.uniformMatrix3fv(U.P,false,A.Q);gl.uniformMatrix3fv(U.Q,false,cur.Q);gl.uniform2f(U.o,glow[ROOM(A.n)],glow[ROOM(cur.n)]);
-  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.drawArrays(gl.TRIANGLES,0,3);placeYT(tx,ty,cp,sp);
   const all=cur.at?[...spots,{e:$('tv'),b:cur.at[0],q:cur.at[1]}]:spots;if(!cur.at)$('tv').style.visibility='hidden';
   for(const s of all){const b=(s.b-h)*r,q=s.q*r,x=Math.cos(q)*Math.sin(b),y=Math.sin(q),c=Math.cos(q)*Math.cos(b),Y=y*cp-c*sp,Z=y*sp+c*cp;
     const sx=x/Z/tx,sy=Y/Z/ty,on=Z>.1&&Math.abs(sx)<1.15&&Math.abs(sy)<1.15&&!intro;
@@ -276,7 +278,7 @@ const ZERO=new Float32Array(9);
 for(const s of S){const c=TV[s.n];s.Q=ZERO;if(!c)continue;s.up=s.n===12||s.n===13; // allí los botones van encima, para no tapar el círculo de avance
   const d=[0,2,4,6].map(i=>dir(deg(s,c[i]/4096*W),(1024-c[i+1])/2048*180)),neg=v=>v.map(x=>-x);
   const R=inv(neg(d[0]),d[1],neg(d[2])),k=R.map(x=>dot(x,neg(d[3]))),X=d[0].map(x=>x*k[0]);
-  const u=d[1].map((x,i)=>x*k[1]-X[i]),v=d[3].map((x,i)=>x-X[i]);s.H=inv(u,v,X);
+  const u=d[1].map((x,i)=>x*k[1]-X[i]),v=d[3].map((x,i)=>x-X[i]);s.H=inv(u,v,X);s.O=X;s.U=u;s.V=v;
   s.Q=new Float32Array([0,1,2].flatMap(j=>s.H.map(r=>r[j])));
   const f=X.map((x,i)=>x+.5*u[i]+(s.up?-.06:1.06)*v[i]),l=Math.hypot(...f);s.at=[Math.atan2(f[0],f[2])*180/Math.PI,Math.asin(f[1]/l)*180/Math.PI]}
 const vid=$('vid');vid.muted=true;
@@ -291,17 +293,37 @@ async function nextFile(){
   vid.load();tvSync();
 }
 vid.addEventListener('error',nextFile);for(const e of['playing','waiting','loadeddata'])vid.addEventListener(e,()=>tvSync(true));
+/* Video oficial de YouTube sobre la pantalla. Si no carga o YouTube lo bloquea, queda el video del proyecto (media/tv.mp4) */
+const YT_ID='amQoe19QI5E';let yt=null,ytOk=false,ytShow=false;
+const script=(src,fail)=>{const e=document.createElement('script');e.src=src;e.onerror=fail;document.head.append(e)};
+function loadYT(){
+  window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{width:960,height:540,videoId:YT_ID,playerVars:{controls:0,playsinline:1,rel:0,mute:1,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},events:{
+    onReady:()=>{ytOk=true;tvSync()},
+    onError:()=>{ytOk=ytShow=false;tvSync()},
+    onStateChange:e=>{if(e.data===0){yt.seekTo(0);yt.playVideo()}if(e.data===1){ytShow=true;vid.pause();tvSync(true)}}}})};
+  script('https://www.youtube.com/iframe_api',()=>{});
+}
+function placeYT(tx,ty,cp,sp){ // lleva el rectángulo del reproductor a la perspectiva de la pantalla
+  const box=$('ytBox'),on=ytShow&&isOn()&&mix===1&&!intro;
+  if(on){const a=h*Math.PI/180,co=Math.cos(a),si=Math.sin(a),cam=([x,y,z])=>{const X=x*co-z*si,F=x*si+z*co;return[X,y*cp-F*sp,y*sp+F*cp]};
+    const sc=([x,y,z])=>[(x/tx+z)*vw/2,(z-y/ty)*vhh/2,z],O=sc(cam(cur.O)),U=sc(cam(cur.U)),V=sc(cam(cur.V));
+    if(O[2]+.5*U[2]+.5*V[2]>.02){const u=U.map(v=>v/960),w=V.map(v=>v/540);
+      box.style.transform=`matrix3d(${u[0]},${u[1]},0,${u[2]},${w[0]},${w[1]},0,${w[2]},0,0,1,0,${O[0]},${O[1]},0,${O[2]})`;
+      const m=MASK.includes(cur.n)?`url("${asset('o'+cur.n+'.png')}")`:'none';if(box.dataset.m!==m){box.dataset.m=m;box.style.webkitMaskImage=box.style.maskImage=m}
+      box.style.visibility='visible';return}}
+  box.style.visibility='hidden';
+}
 function tvSync(soft){ // suena y avanza solo donde se ve el televisor
   const tvOn=isOn(),run=tvOn&&tvPlay;
-  if(!soft){if(run&&vid.src)vid.play().catch(e=>{if(e.name==='NotAllowedError'&&!vid.muted){vid.muted=true;tvSync()}});else vid.pause();musicSync()}
+  if(!soft){if(ytOk){vid.muted?yt.mute():yt.unMute();run?yt.playVideo():yt.pauseVideo()}if(run&&vid.src&&!(ytOk&&ytShow))vid.play().catch(e=>{if(e.name==='NotAllowedError'&&!vid.muted){vid.muted=true;tvSync()}});else vid.pause();musicSync()}
   const b=$('tv');b.classList.toggle('on',tvOn);b.classList.toggle('up',!!cur?.up);$('tvPower').setAttribute('aria-pressed',tvOn);$('tvPower').lastChild.textContent=tvOn?'Apagar':'Encender TV';
   const wait=tvOn&&(tvErr||vid.readyState<2&&'Cargando video…');$('tvMsg').textContent=wait||'';$('tvMsg').hidden=!wait;$('tvPlay').hidden=$('tvMute').hidden=!tvOn||!!wait;$('tvPlay').innerHTML=tvPlay?'<svg class="i"><path d="M7 4v14M15 4v14"/></svg><b>Pausar</b>':'<svg class="i"><path d="M7 4l12 7-12 7z"/></svg><b>Seguir</b>';
-  $('tvMute').setAttribute('aria-label',vid.muted?'Activar sonido':'Silenciar');$('tvMute').innerHTML=`<svg class="i"><path d="M3 8v6h4l5 4V4L7 8z${vid.muted?'M15.500 8.500l5 5M20.500 8.500l-5 5':'M15.500 8a4 4 0 0 1 0 6M18 5.500a8 8 0 0 1 0 11'}"/></svg>${vid.muted?'<b>Sonido</b>':''}`;
+  $('tvMute').setAttribute('aria-label',vid.muted?'Activar sonido':'Silenciar');$('tvMute').innerHTML=`<svg class="i"><path d="M3 8v6h4l5 4V4L7 8z${vid.muted?'M15.500 8.500l5 5M20.500 8.500l-5 5':'M15.500 8a4 4 0 0 1 0 6M18 5.500a8 8 0 0 1 0 11'}"/></svg>${vid.muted?'<b>Sonido</b>':''}`;if(!ytOk)$('tvMute').hidden=true; // el video de respaldo no tiene audio
 }
-function tvPower(){const k=ROOM(cur.n);power[k]=!power[k];tvPlay=true;if(power[k]&&vid.readyState)vid.currentTime=0;tvSync()}
+function tvPower(){const k=ROOM(cur.n);power[k]=!power[k];tvPlay=true;if(power[k]&&vid.readyState)vid.currentTime=0;if(power[k]&&ytOk)yt.seekTo(0);tvSync()}
 $('tvPower').onclick=()=>{touch();tvPower()};
 $('tvPlay').onclick=()=>{touch();tvPlay=!tvPlay;tvSync()};
-$('tvMute').onclick=()=>{touch();vid.muted=!vid.muted;tvSync()};
+$('tvMute').onclick=()=>{touch();if(vid.muted&&ytOk)yt.setVolume(70);vid.muted=!vid.muted;tvSync()};
 function tvHit(x,y){if(!cur?.H)return false;const[tx,ty]=tans(),r=Math.PI/180,X=(x/vw*2-1)*tx,Y=(1-y/vhh*2)*ty,c=Math.cos(p*r),q=Math.sin(p*r),dy=Y*c+q,z=c-Y*q,a=h*r;
   const w=[X*Math.cos(a)+z*Math.sin(a),dy,z*Math.cos(a)-X*Math.sin(a)],k=cur.H.map(o=>dot(o,w));return k[2]>0&&k[0]>0&&k[0]<k[2]&&k[1]>0&&k[1]<k[2]}
 const tvX=x=>{const m=$('tv').firstElementChild.offsetWidth/2+8;return Math.max(m,Math.min(vw-m,x))}; // controles siempre completos en pantalla
@@ -313,22 +335,29 @@ function tvTexture(){
 }
 
 /* ---------- música de fondo ---------- */
-const MUSICA=false; // pon true cuando agregues media/musica.mp3 con licencia
-$('music').hidden=!MUSICA;
-const song=$('song'),LEVEL=.35;let musicOn=false,fade=0; // LEVEL: volumen de la música, de 0 a 1
-song.volume=0;
+// Set oficial de Boiler Room en SoundCloud, con su reproductor visible bajo los botones
+const LEVEL=.35,START=300000;let musicOn=false,fade=0,scw=null,started=false; // LEVEL: volumen de 0 a 1. START: milisegundo inicial
+const song={src:'',paused:true,_v:0,get volume(){return this._v},set volume(v){this._v=v;scw?.setVolume(Math.round(v*100))},play(){scw.play();return Promise.resolve()},pause(){scw?.pause()}};
 const tvLoud=()=>isOn()&&tvPlay&&!vid.muted&&!tvErr; // si suena el televisor, la música calla y luego vuelve
 function musicSync(){
   const run=musicOn&&!tvLoud()&&!document.hidden;
   $('music').setAttribute('aria-pressed',musicOn);
   $('music').innerHTML=`<svg class="i"><path d="M8 17V5l10-2v12M8 17a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M18 15a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0${musicOn?'':'M3 3l16 16'}"/></svg><b>Música</b>`;
   $('music').title=musicOn?'Apagar la música':'Encender la música';
-  clearInterval(fade);
+  $('sc').classList.toggle('off',!musicOn);clearInterval(fade);fade=1;
   if(run&&song.src)song.play().catch(()=>{}); // si el navegador la bloquea, se reintenta en el siguiente toque
-  fade=setInterval(()=>{const g=run?LEVEL:0,d=g-song.volume;if(Math.abs(d)<.02){song.volume=g;clearInterval(fade);if(!run)song.pause()}else song.volume+=Math.sign(d)*.02},calm?10:40);
+  fade=setInterval(()=>{const g=run?LEVEL:0,d=g-song.volume;if(Math.abs(d)<.02){song.volume=g;clearInterval(fade);fade=0;if(!run)song.pause()}else song.volume+=Math.sign(d)*.02},calm?10:40);
   if(!run)setTimeout(()=>{if(!musicOn||tvLoud()||document.hidden)song.pause()},900);
 }
-async function loadSong(){try{const x=await fetch(asset('musica.mp3'));if(!x.ok)throw 0;song.src=URL.createObjectURL(new Blob([await x.blob()],{type:'audio/mpeg'}))}catch{song.src=asset('musica.mp3')}musicSync()}
+function loadSong(){
+  const off=()=>{$('music').hidden=true};
+  $('sc').src=$('sc').dataset.src;
+  script('https://w.soundcloud.com/player/api.js',off);
+  const t=setInterval(()=>{if(!window.SC?.Widget)return;clearInterval(t);const E=SC.Widget.Events,w=SC.Widget($('sc'));
+    w.bind(E.READY,()=>{scw=w;song.src='soundcloud';song.volume=0;musicSync()});
+    w.bind(E.PLAY,()=>{song.paused=false;if(!started){started=true;w.seekTo(START)}w.setVolume(Math.round(song.volume*100));if(!musicOn&&!fade){musicOn=true;musicSync()}});
+    w.bind(E.PAUSE,()=>{song.paused=true});w.bind(E.FINISH,()=>{w.seekTo(START);if(musicOn)w.play()});w.bind(E.ERROR,off)},150);
+}
 $('music').onclick=()=>{idle=performance.now();musicOn=!musicOn;musicSync()};
 document.addEventListener('visibilitychange',musicSync);
 document.addEventListener('pointerup',()=>{if(musicOn&&song.src&&song.paused&&!tvLoud())song.play().catch(()=>{})});
@@ -357,7 +386,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 /* ---------- controles ---------- */
 function touch(){idle=performance.now();if(auto)setAuto(false)}
 function setAuto(v){auto=v;if(v)setBig(false);autoT=idle=performance.now();$('auto').setAttribute('aria-pressed',v)}
-function begin(a){intro=false;$('hello').hidden=true;setAuto(a);musicOn=MUSICA;for(const k in power)power[k]=true;tvPlay=true;tvSync();cv.focus({preventScroll:true})}
+function begin(a){intro=false;$('hello').hidden=true;setAuto(a);musicOn=true;for(const k in power)power[k]=true;tvPlay=true;tvSync();cv.focus({preventScroll:true})}
 $('start').onclick=()=>begin(false);$('startAuto').onclick=()=>begin(true);
 $('auto').onclick=()=>setAuto(!auto);
 const setPlan=v=>{$('plan').hidden=!v;$('planBtn').setAttribute('aria-pressed',v)};
@@ -378,7 +407,7 @@ addEventListener('hashchange',()=>go(location.hash.slice(1),true));
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());
 cv.addEventListener('webglcontextrestored',()=>{const s=cur;cur=prev=null;setup();busy=false;go(s.id,true)});
 
-if(gl){setup();nextFile();if(MUSICA)loadSong();const first=location.hash.slice(1);go(by[first]?first:'sala-comedor');requestAnimationFrame(frame)}
+if(gl){setup();nextFile();loadYT();loadSong();const first=location.hash.slice(1);go(by[first]?first:'sala-comedor');requestAnimationFrame(frame)}
 }
 </script>
 </body>

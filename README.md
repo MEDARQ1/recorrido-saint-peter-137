@@ -4,7 +4,7 @@ Página web estática: no necesita instalación ni compilación.
 
 - `index.html`: la página, con todo el código (HTML, CSS y JavaScript)
 - `img/`: panorámicas 360 (`7.jpg`) y su versión pequeña (`7s.jpg`)
-- `media/`: logo, plano, video del televisor y máscaras de las plantas
+- `media/`: logo, plano, video de respaldo del televisor y máscaras de las plantas
 
 ## Verlo en el computador
 
@@ -20,8 +20,8 @@ Settings > Pages > Deploy from a branch > `main` y `/ (root)` > Save.
 
 ## Cambiar contenido
 
-- Música: agregar `media/musica.mp3` y poner `MUSICA=true` en `index.html`
-- Video de los televisores: reemplazar `media/tv.mp4` y `media/tv.webm` (el mismo video en los dos formatos)
+- Video de los televisores: viene de YouTube; cambiar `YT_ID` en `index.html`. Si YouTube no carga, se ve `media/tv.mp4`, hecho con los renders
+- Música: viene de SoundCloud; cambiar el número de la pista en el `iframe` con id `sc`
 - Ambientes, textos y puntos de avance: lista `S` dentro de `index.html`
 
-El video de los televisores está hecho con los renders del proyecto.
+La música y el tráiler se reproducen desde los canales oficiales y no están copiados en este repositorio. Necesitan internet.
